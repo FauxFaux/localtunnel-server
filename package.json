@@ -22,7 +22,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "prettier": "~3.6",
-    "supertest": "^3.1.0",
+    "supertest": "^7",
     "ws": "^7"
   },
   "scripts": {
