@@ -1,24 +1,25 @@
+import { test, describe } from 'node:test';
 import request from 'supertest';
-import assert from 'assert';
+import assert from 'node:assert';
 import WebSocket from 'ws';
 import net from 'net';
 
 import createServer from './server.js';
 
 describe('Server', () => {
-  it('server starts and stops', async () => {
+  test('server starts and stops', async () => {
     const server = createServer();
     await new Promise((resolve) => server.listen(resolve));
     await new Promise((resolve) => server.close(resolve));
   });
 
-  it('should redirect root requests to landing page', async () => {
+  test('should redirect root requests to landing page', async () => {
     const server = createServer();
     const res = await request(server).get('/');
     assert.equal('https://localtunnel.github.io/www/', res.headers.location);
   });
 
-  it('should support custom base domains', async () => {
+  test('should support custom base domains', async () => {
     const server = createServer({
       domain: 'domain.example.com',
     });
@@ -27,7 +28,7 @@ describe('Server', () => {
     assert.equal('https://localtunnel.github.io/www/', res.headers.location);
   });
 
-  it('reject long domain name requests', async () => {
+  test('reject long domain name requests', async () => {
     const server = createServer();
     const res = await request(server).get(
       '/thisdomainisoutsidethesizeofwhatweallowwhichissixtythreecharacters',
@@ -38,7 +39,7 @@ describe('Server', () => {
     );
   });
 
-  it('should upgrade websocket requests', async () => {
+  test('should upgrade websocket requests', async () => {
     const hostname = 'websocket-test';
     const server = createServer({
       domain: 'example.com',
@@ -87,7 +88,7 @@ describe('Server', () => {
     await new Promise((resolve) => server.close(resolve));
   });
 
-  it('should support the /api/tunnels/:id/status endpoint', async () => {
+  test('should support the /api/tunnels/:id/status endpoint', async () => {
     const server = createServer();
     await new Promise((resolve) => server.listen(resolve));
 
