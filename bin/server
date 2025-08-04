@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import 'localenv';
 import arg from 'arg';
 
 import Debug from 'debug';
