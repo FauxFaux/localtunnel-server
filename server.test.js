@@ -1,7 +1,8 @@
 import { test, describe } from 'node:test';
 import request from 'supertest';
 import assert from 'node:assert';
-import WebSocket from 'ws';
+import { once } from 'node:events';
+import { WebSocket, WebSocketServer } from 'ws';
 import net from 'net';
 
 import createServer from './server.js';
@@ -50,7 +51,7 @@ describe('Server', () => {
     const localTunnelPort = res.body.port;
 
     const wss = await new Promise((resolve) => {
-      const wsServer = new WebSocket.Server({ port: 0 }, () => {
+      const wsServer = new WebSocketServer({ port: 0 }, () => {
         resolve(wsServer);
       });
     });
@@ -77,14 +78,15 @@ describe('Server', () => {
       ws.send('something');
     });
 
-    await new Promise((resolve) => {
-      ws.once('message', (msg) => {
-        assert.equal(msg, 'something');
-        resolve();
-      });
-    });
+    try {
+      const [msg] = await once(ws, 'message');
+      assert.equal(msg, 'something');
+    } finally {
+      ws.close();
+    }
 
     wss.close();
+    server.close();
     await new Promise((resolve) => server.close(resolve));
   });
 
