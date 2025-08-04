@@ -11,7 +11,7 @@ describe('TunnelAgent', () => {
     assert.equal(agent.started, false);
 
     const info = await agent.listen();
-    assert.ok(info.port > 0);
+    assert.ok((info as any).port > 0);
     agent.destroy();
   });
 
@@ -20,7 +20,7 @@ describe('TunnelAgent', () => {
     assert.equal(agent.started, false);
 
     const info = await agent.listen();
-    const sock = net.createConnection({ port: info.port });
+    const sock = net.createConnection({ port: (info as any).port });
 
     // in this test we wait for the socket to be connected
     await new Promise((resolve) => sock.once('connect', resolve));
@@ -34,7 +34,7 @@ describe('TunnelAgent', () => {
       });
     });
 
-    agentSock.write('foo');
+    (agentSock as any).write('foo');
     await new Promise((resolve) => sock.once('readable', resolve));
 
     assert.equal('foo', sock.read().toString());
@@ -49,15 +49,15 @@ describe('TunnelAgent', () => {
     assert.equal(agent.started, false);
 
     const info = await agent.listen();
-    const sock1 = net.createConnection({ port: info.port });
-    const sock2 = net.createConnection({ port: info.port });
+    const sock1 = net.createConnection({ port: (info as any).port });
+    const sock2 = net.createConnection({ port: (info as any).port });
 
     // two valid socket connections
     const p1 = new Promise((resolve) => sock1.once('connect', resolve));
     const p2 = new Promise((resolve) => sock2.once('connect', resolve));
     await Promise.all([p1, p2]);
 
-    const sock3 = net.createConnection({ port: info.port });
+    const sock3 = net.createConnection({ port: (info as any).port });
     const p3 = await new Promise((resolve) => sock3.once('close', resolve));
 
     agent.destroy();
@@ -89,7 +89,7 @@ describe('TunnelAgent', () => {
     assert(!fulfilled);
 
     // connect, this will make a socket available
-    const sock = net.createConnection({ port: info.port });
+    const sock = net.createConnection({ port: (info as any).port });
     await new Promise((resolve) => sock.once('connect', resolve));
 
     const anotherAgentSock = await waitSockPromise;
@@ -105,7 +105,7 @@ describe('TunnelAgent', () => {
       agent.once('online', resolve),
     );
 
-    const sock = net.createConnection({ port: info.port });
+    const sock = net.createConnection({ port: (info as any).port });
     await new Promise((resolve) => sock.once('connect', resolve));
 
     await onlinePromise;
@@ -121,7 +121,7 @@ describe('TunnelAgent', () => {
       agent.once('offline', resolve),
     );
 
-    const sock = net.createConnection({ port: info.port });
+    const sock = net.createConnection({ port: (info as any).port });
     await new Promise((resolve) => sock.once('connect', resolve));
 
     sock.end();
@@ -138,9 +138,9 @@ describe('TunnelAgent', () => {
       agent.once('offline', resolve),
     );
 
-    const sockA = net.createConnection({ port: info.port });
+    const sockA = net.createConnection({ port: (info as any).port });
     await new Promise((resolve) => sockA.once('connect', resolve));
-    const sockB = net.createConnection({ port: info.port });
+    const sockB = net.createConnection({ port: (info as any).port });
     await new Promise((resolve) => sockB.once('connect', resolve));
 
     sockA.end();
@@ -160,8 +160,9 @@ describe('TunnelAgent', () => {
         super();
       }
 
-      createConnection(options, cb) {
-        cb(new Error('foo'));
+      createConnection(options: any, cb?: any): any {
+        if (cb) cb(new Error('foo'));
+        return null;
       }
     }
 
@@ -178,7 +179,7 @@ describe('TunnelAgent', () => {
       const req = http.get(opt, (res) => {});
       req.once('error', resolve);
     });
-    assert.equal(err.message, 'foo');
+    assert.equal((err as any).message, 'foo');
   });
 
   test('should return stats', async () => {

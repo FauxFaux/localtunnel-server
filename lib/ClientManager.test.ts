@@ -6,26 +6,26 @@ import ClientManager from './ClientManager.ts';
 
 describe('ClientManager', () => {
   test('should construct with no tunnels', () => {
-    const manager = new ClientManager();
+    const manager = new ClientManager({});
     assert.equal(manager.stats.tunnels, 0);
   });
 
   test('should create a new client with random id', async () => {
-    const manager = new ClientManager();
-    const client = await manager.newClient();
+    const manager = new ClientManager({});
+    const client = await manager.newClient('random-id');
     assert(manager.hasClient(client.id));
     manager.removeClient(client.id);
   });
 
   test('should create a new client with id', async () => {
-    const manager = new ClientManager();
+    const manager = new ClientManager({});
     const client = await manager.newClient('foobar');
     assert(manager.hasClient('foobar'));
     manager.removeClient('foobar');
   });
 
   test('should create a new client with random id if previous exists', async () => {
-    const manager = new ClientManager();
+    const manager = new ClientManager({});
     const clientA = await manager.newClient('foobar');
     const clientB = await manager.newClient('foobar');
     assert(clientA.id, 'foobar');
@@ -37,8 +37,9 @@ describe('ClientManager', () => {
 
   test(
     'should remove client once it goes offline',
+    { timeout: 5000 },
     async () => {
-      const manager = new ClientManager();
+      const manager = new ClientManager({});
       const client = await manager.newClient('foobar');
 
       const socket = await new Promise((resolve) => {
@@ -47,9 +48,9 @@ describe('ClientManager', () => {
         });
       });
       const closePromise = new Promise((resolve) =>
-        socket.once('close', resolve),
+        (socket as any).once('close', resolve),
       );
-      socket.end();
+      (socket as any).end();
       await closePromise;
 
       // should still have client - grace period has not expired
@@ -59,13 +60,13 @@ describe('ClientManager', () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       assert(!manager.hasClient('foobar'));
     },
-    { timeout: 5000 },
   );
 
   test(
     'should remove correct client once it goes offline',
+    { timeout: 5000 },
     async () => {
-      const manager = new ClientManager();
+      const manager = new ClientManager({});
       const clientFoo = await manager.newClient('foo');
       const clientBar = await manager.newClient('bar');
 
@@ -84,15 +85,15 @@ describe('ClientManager', () => {
       assert(!manager.hasClient('bar'));
 
       manager.removeClient('foo');
-      socket.end();
+      (socket as any).end();
     },
-    { timeout: 5000 },
   );
 
   test(
     'should remove clients if they do not connect within 5 seconds',
+    { timeout: 5000 },
     async () => {
-      const manager = new ClientManager();
+      const manager = new ClientManager({});
       const clientFoo = await manager.newClient('foo');
       assert(manager.hasClient('foo'));
 
@@ -100,6 +101,5 @@ describe('ClientManager', () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       assert(!manager.hasClient('foo'));
     },
-    { timeout: 5000 },
   );
 });

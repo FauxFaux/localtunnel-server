@@ -8,27 +8,29 @@ import net from 'net';
 import Client from './Client.ts';
 
 class DummySocket extends Duplex {
-  constructor(options) {
+  constructor(options?: any) {
     super(options);
   }
 
-  _write(chunk, encoding, callback) {
+  _write(chunk: any, encoding: any, callback: any) {
     callback();
   }
 
-  _read(size) {
+  _read(size?: any) {
     this.push('HTTP/1.1 304 Not Modified\r\nX-Powered-By: dummy\r\n\r\n\r\n');
     this.push(null);
   }
 }
 
 class DummyWebsocket extends Duplex {
-  constructor(options) {
+  sentHeader: boolean;
+
+  constructor(options?: any) {
     super(options);
     this.sentHeader = false;
   }
 
-  _write(chunk, encoding, callback) {
+  _write(chunk: any, encoding: any, callback: any) {
     const str = chunk.toString();
     // if chunk contains `GET / HTTP/1.1` -> queue headers
     // otherwise echo back received data
@@ -46,7 +48,7 @@ class DummyWebsocket extends Duplex {
     callback();
   }
 
-  _read(size) {
+  _read(size?: any) {
     // nothing to implement
   }
 }
@@ -56,15 +58,17 @@ class DummyAgent extends http.Agent {
     super();
   }
 
-  createConnection(options, cb) {
-    cb(null, new DummySocket());
+  createConnection(options: any, cb?: any): Duplex {
+    const socket = new DummySocket();
+    if (cb) cb(null, socket);
+    return socket;
   }
 }
 
 describe('Client', () => {
   test('should handle request', async () => {
     const agent = new DummyAgent();
-    const client = new Client({ agent });
+    const client = new Client({ agent, id: 'test' });
 
     const server = http.createServer((req, res) => {
       client.handleRequest(req, res);
@@ -75,7 +79,7 @@ describe('Client', () => {
     const address = server.address();
     const opt = {
       host: 'localhost',
-      port: address.port,
+      port: (address as any).port,
       path: '/',
     };
 
@@ -85,7 +89,7 @@ describe('Client', () => {
       });
       req.end();
     });
-    assert.equal(res.headers['x-powered-by'], 'dummy');
+    assert.equal((res as any).headers['x-powered-by'], 'dummy');
     server.close();
   });
 
@@ -96,13 +100,15 @@ describe('Client', () => {
         super();
       }
 
-      createConnection(options, cb) {
-        cb(null, new DummyWebsocket());
+      createConnection(options: any, cb?: any): Duplex {
+        const socket = new DummyWebsocket();
+        if (cb) cb(null, socket);
+        return socket;
       }
     }
 
     const agent = new DummyWebsocketAgent();
-    const client = new Client({ agent });
+    const client = new Client({ agent, id: 'test-websocket' });
 
     const server = http.createServer();
     server.on('upgrade', (req, socket, head) => {
@@ -114,18 +120,21 @@ describe('Client', () => {
     const address = server.address();
 
     const netClient = await new Promise((resolve) => {
-      const newClient = net.createConnection({ port: address.port }, () => {
-        resolve(newClient);
-      });
+      const newClient = net.createConnection(
+        { port: (address as any).port },
+        () => {
+          resolve(newClient);
+        },
+      );
     });
 
     const out = ['GET / HTTP/1.1', 'Connection: Upgrade', 'Upgrade: websocket'];
 
-    netClient.write(out.join('\r\n') + '\r\n\r\n');
+    (netClient as any).write(out.join('\r\n') + '\r\n\r\n');
 
     {
       const data = await new Promise((resolve) => {
-        netClient.once('data', (chunk) => {
+        (netClient as any).once('data', (chunk: any) => {
           resolve(chunk.toString());
         });
       });
@@ -138,16 +147,16 @@ describe('Client', () => {
     }
 
     {
-      netClient.write('foobar');
+      (netClient as any).write('foobar');
       const data = await new Promise((resolve) => {
-        netClient.once('data', (chunk) => {
+        (netClient as any).once('data', (chunk: any) => {
           resolve(chunk.toString());
         });
       });
       assert.equal('foobar', data);
     }
 
-    netClient.destroy();
+    (netClient as any).destroy();
     server.close();
   });
 });
