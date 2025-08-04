@@ -1,7 +1,7 @@
 import { Agent } from 'http';
 import net from 'net';
 import assert from 'assert';
-import Debug from 'debug';
+import Debug, { type Debugger } from 'debug';
 import { Duplex } from 'stream';
 
 const DEFAULT_MAX_SOCKETS = 10;
@@ -10,12 +10,12 @@ const DEFAULT_MAX_SOCKETS = 10;
 // A tunnel socket is a connection _from_ a client that will
 // service http requests. This agent is usable wherever one can use an http.Agent
 class TunnelAgent extends Agent {
-  availableSockets: any[];
-  waitingCreateConn: any[];
-  debug: any;
+  availableSockets: net.Socket[];
+  waitingCreateConn: ((err: Error | null, socket?: net.Socket) => void)[];
+  debug: Debugger;
   connectedSockets: number;
   maxTcpSockets: number;
-  server: any;
+  server: net.Server;
   started: boolean;
   closed: boolean;
 
@@ -65,7 +65,10 @@ class TunnelAgent extends Agent {
     server.on('connection', this._onConnection.bind(this));
     server.on('error', (err) => {
       // These errors happen from killed connections, we don't worry about them
-      if (err.code == 'ECONNRESET' || err.code == 'ETIMEDOUT') {
+      if (
+        isCodeError(err) &&
+        (err.code == 'ECONNRESET' || err.code == 'ETIMEDOUT')
+      ) {
         return;
       }
       console.error(err);
@@ -96,7 +99,7 @@ class TunnelAgent extends Agent {
   }
 
   // new socket connection from client for tunneling requests to client
-  _onConnection(socket) {
+  _onConnection(socket: net.Socket) {
     // no more socket connections allowed
     if (this.connectedSockets >= this.maxTcpSockets) {
       this.debug('no more sockets allowed');
@@ -155,7 +158,10 @@ class TunnelAgent extends Agent {
   // fetch a socket from the available socket pool for the agent
   // if no socket is available, queue
   // cb(err, socket)
-  createConnection(options, cb): Duplex {
+  createConnection(
+    options,
+    cb: (err: Error | null, socket?: net.Socket) => void,
+  ): Duplex {
     if (this.closed) {
       cb(new Error('closed'));
       return null as any;
@@ -184,6 +190,10 @@ class TunnelAgent extends Agent {
     this.server.close();
     super.destroy();
   }
+}
+
+function isCodeError(err: any): err is { code: string } {
+  return err && typeof err === 'object' && 'code' in err;
 }
 
 export default TunnelAgent;

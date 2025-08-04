@@ -1,19 +1,21 @@
 import http from 'http';
-import Debug from 'debug';
+import Debug, { type Debugger } from 'debug';
 import pump from 'pump';
 import EventEmitter from 'events';
+import type TunnelAgent from './TunnelAgent.js';
+import { Duplex } from 'stream';
 
 // A client encapsulates req/res handling using an agent
 //
 // If an agent is destroyed, the request handling will error
 // The caller is responsible for handling a failed request
 class Client extends EventEmitter {
-  agent: any;
-  id: any;
-  debug: any;
-  graceTimeout: any;
+  agent: TunnelAgent;
+  id: string;
+  debug: Debugger;
+  graceTimeout: NodeJS.Timeout;
 
-  constructor(options) {
+  constructor(options: { agent: TunnelAgent; id: string }) {
     super();
 
     const agent = (this.agent = options.agent);
@@ -89,7 +91,7 @@ class Client extends EventEmitter {
     pump(req, clientReq);
   }
 
-  handleUpgrade(req, socket) {
+  handleUpgrade(req: http.IncomingMessage, socket: Duplex) {
     this.debug('> [up] %s', req.url);
     socket.once('error', (err) => {
       // These client side errors can happen if the client dies while we are reading

@@ -2,22 +2,24 @@ import { test, describe } from 'node:test';
 import request from 'supertest';
 import assert from 'node:assert';
 import { once } from 'node:events';
-import { WebSocket, WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer, type AddressInfo } from 'ws';
 import net from 'net';
 
 import createServer from './server.ts';
 
 describe('Server', () => {
   test('server starts and stops', async () => {
-    const server = createServer();
+    const server = createServer({});
     await new Promise((resolve) => server.listen(resolve));
     await new Promise((resolve) => server.close(resolve));
   });
 
   test('should redirect root requests to landing page', async () => {
-    const server = createServer();
+    const server = createServer({});
     const res = await request(server).get('/');
     assert.equal('https://localtunnel.github.io/www/', res.headers.location);
+
+    await new Promise((resolve) => server.close(resolve));
   });
 
   test('should support custom base domains', async () => {
@@ -27,10 +29,12 @@ describe('Server', () => {
 
     const res = await request(server).get('/');
     assert.equal('https://localtunnel.github.io/www/', res.headers.location);
+
+    await new Promise((resolve) => server.close(resolve));
   });
 
   test('reject long domain name requests', async () => {
-    const server = createServer();
+    const server = createServer({});
     const res = await request(server).get(
       '/thisdomainisoutsidethesizeofwhatweallowwhichissixtythreecharacters',
     );
@@ -38,6 +42,8 @@ describe('Server', () => {
       res.body.message,
       'Invalid subdomain. Subdomains must be lowercase and between 4 and 63 alphanumeric characters.',
     );
+
+    await new Promise((resolve) => server.close(resolve));
   });
 
   test('should upgrade websocket requests', async () => {
@@ -56,7 +62,7 @@ describe('Server', () => {
       });
     });
 
-    const websocketServerPort = wss.address().port;
+    const websocketServerPort = (wss.address() as AddressInfo).port;
 
     const ltSocket = net.createConnection({ port: localTunnelPort });
     const wsSocket = net.createConnection({ port: websocketServerPort });
@@ -86,15 +92,15 @@ describe('Server', () => {
       assert.equal(msg, 'something');
     } finally {
       ws.close();
+      ltSocket.destroy();
+      wsSocket.destroy();
+      await new Promise((resolve) => wss.close(resolve));
+      await new Promise((resolve) => server.close(resolve));
     }
-
-    wss.close();
-    server.close();
-    await new Promise((resolve) => server.close(resolve));
   });
 
   test('should support the /api/tunnels/:id/status endpoint', async () => {
-    const server = createServer();
+    const server = createServer({});
     await new Promise((resolve) => server.listen(resolve));
 
     // no such tunnel yet

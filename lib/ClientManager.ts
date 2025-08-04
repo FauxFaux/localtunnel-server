@@ -1,5 +1,5 @@
-import { hri } from 'human-readable-ids';
-import Debug from 'debug';
+import { randomUUID } from 'crypto';
+import Debug, { type Debugger } from 'debug';
 
 import Client from './Client.ts';
 import TunnelAgent from './TunnelAgent.ts';
@@ -8,14 +8,14 @@ import TunnelAgent from './TunnelAgent.ts';
 //
 // A client is a "user session" established to service a remote localtunnel client
 class ClientManager {
-  opt: any;
-  clients: any;
+  opt: { max_tcp_sockets?: number };
+  clients: Record<string, Client>;
   stats: { tunnels: number };
-  debug: any;
-  graceTimeout: any;
+  debug: Debugger;
+  graceTimeout: NodeJS.Timeout | null;
 
-  constructor(opt) {
-    this.opt = opt || {};
+  constructor(opt: { max_tcp_sockets?: number }) {
+    this.opt = opt;
 
     // id -> client instance
     this.clients = {};
@@ -34,13 +34,13 @@ class ClientManager {
   // create a new tunnel with `id`
   // if the id is already used, a random id is assigned
   // if the tunnel could not be created, throws an error
-  async newClient(id) {
+  async newClient(id: string) {
     const clients = this.clients;
     const stats = this.stats;
 
     // can't ask for id already is use
     if (clients[id]) {
-      id = hri.random();
+      id = randomUUID();
     }
 
     const maxSockets = this.opt.max_tcp_sockets;
@@ -78,7 +78,7 @@ class ClientManager {
     }
   }
 
-  removeClient(id) {
+  removeClient(id: string) {
     this.debug('removing client: %s', id);
     const client = this.clients[id];
     if (!client) {
@@ -89,11 +89,11 @@ class ClientManager {
     client.close();
   }
 
-  hasClient(id) {
+  hasClient(id: string) {
     return !!this.clients[id];
   }
 
-  getClient(id) {
+  getClient(id: string) {
     return this.clients[id];
   }
 }

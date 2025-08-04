@@ -2,21 +2,25 @@ import Koa from 'koa';
 import tldjs from 'tldjs';
 import Debug from 'debug';
 import http from 'http';
-import { hri } from 'human-readable-ids';
+import { randomUUID } from 'crypto';
 import Router from '@koa/router';
 
 import ClientManager from './lib/ClientManager.ts';
 
 const debug = Debug('localtunnel:server');
 
-export default function (opt?) {
-  opt = opt || {};
-
+export default function (opt: {
+  domain?: string;
+  landing?: string;
+  secure?: boolean;
+  max_tcp_sockets?: number;
+}) {
+  const domain = opt.domain;
   const validHosts = opt.domain ? [opt.domain] : undefined;
   const myTldjs = tldjs.fromUserSettings({ validHosts });
   const landingPage = opt.landing || 'https://localtunnel.github.io/www/';
 
-  function GetClientIdFromHostname(hostname) {
+  function GetClientIdFromHostname(hostname: string) {
     return myTldjs.getSubdomain(hostname);
   }
 
@@ -64,7 +68,7 @@ export default function (opt?) {
 
     const isNewClientRequest = ctx.query['new'] !== undefined;
     if (isNewClientRequest) {
-      const reqId = hri.random();
+      const reqId = randomUUID();
       debug('making new client with id %s', reqId);
       const info = await manager.newClient(reqId);
 
@@ -94,7 +98,7 @@ export default function (opt?) {
     const reqId = parts[1];
 
     // limit requested hostnames to 63 characters
-    if (!/^(?:[a-z0-9][a-z0-9\-]{4,63}[a-z0-9]|[a-z0-9]{4,63})$/.test(reqId)) {
+    if (!/^(?:[a-z0-9][a-z0-9\-]{4,63}[a-z0-9]|[a-z0-9]{4,63})$/.test(reqId!)) {
       const msg =
         'Invalid subdomain. Subdomains must be lowercase and between 4 and 63 alphanumeric characters.';
       ctx.status = 403;

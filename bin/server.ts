@@ -49,27 +49,9 @@ const server = CreateServer({
   domain: argv['--domain'],
 });
 
-const port = argv['--port'] || '80';
+const port = argv['--port'] || '7371';
 const address = argv['--address'] || '0.0.0.0';
 
 server.listen(parseInt(port), address, () => {
-  debug('server listening on port: %d', (server.address() as any).port);
+  debug('server listening on: %s', server.address());
 });
-
-process.on('SIGINT', () => {
-  process.exit();
-});
-
-process.on('SIGTERM', () => {
-  process.exit();
-});
-
-process.on('uncaughtException', (err) => {
-  console.error(err);
-});
-
-process.on('unhandledRejection', (reason, promise) => {
-  console.error(reason);
-});
-
-// vim: ft=javascript

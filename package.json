@@ -13,14 +13,19 @@
     "@koa/router": "^14",
     "arg": "^5",
     "debug": "^4",
-    "human-readable-ids": "^1",
     "koa": "^3",
     "pump": "^3",
-    "tldjs": "^2"
+    "tldjs": "^2.3.2"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22",
+    "@types/debug": "^4",
+    "@types/koa": "^3",
+    "@types/koa__router": "^12",
     "@types/node": "^22",
+    "@types/pump": "^1.1.3",
+    "@types/supertest": "^6.0.3",
+    "@types/ws": "^8.18.1",
     "prettier": "~3.6",
     "supertest": "^7",
     "typescript": "~5.9",
