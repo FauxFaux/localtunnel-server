@@ -8,6 +8,11 @@ import EventEmitter from 'events';
 // If an agent is destroyed, the request handling will error
 // The caller is responsible for handling a failed request
 class Client extends EventEmitter {
+  agent: any;
+  id: any;
+  debug: any;
+  graceTimeout: any;
+
   constructor(options) {
     super();
 

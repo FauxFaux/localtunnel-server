@@ -8,23 +8,26 @@ import CreateServer from '../server.ts';
 
 const debug = Debug('localtunnel');
 
-const argv = arg({
+const argv = arg(
+  {
     '--secure': Boolean,
     '--port': String,
     '--address': String,
     '--domain': String,
     '--max-sockets': Number,
     '--help': Boolean,
-    
+
     // Aliases
     '-p': '--port',
-    '-h': '--help'
-}, {
-    permissive: true
-});
+    '-h': '--help',
+  },
+  {
+    permissive: true,
+  },
+);
 
 if (argv['--help']) {
-    console.log(`
+  console.log(`
 Usage: server [options]
 
 Options:
@@ -37,37 +40,36 @@ Options:
                           to establish at one time (default: 10)
   --help, -h              show help
 `);
-    process.exit();
+  process.exit();
 }
 
 const server = CreateServer({
-    max_tcp_sockets: argv['--max-sockets'] || 10,
-    secure: argv['--secure'] || false,
-    domain: argv['--domain'],
+  max_tcp_sockets: argv['--max-sockets'] || 10,
+  secure: argv['--secure'] || false,
+  domain: argv['--domain'],
 });
 
 const port = argv['--port'] || '80';
 const address = argv['--address'] || '0.0.0.0';
 
-server.listen(port, address, () => {
-    debug('server listening on port: %d', server.address().port);
+server.listen(parseInt(port), address, () => {
+  debug('server listening on port: %d', (server.address() as any).port);
 });
 
 process.on('SIGINT', () => {
-    process.exit();
+  process.exit();
 });
 
 process.on('SIGTERM', () => {
-    process.exit();
+  process.exit();
 });
 
 process.on('uncaughtException', (err) => {
-    console.error(err);
+  console.error(err);
 });
 
 process.on('unhandledRejection', (reason, promise) => {
-    console.error(reason);
+  console.error(reason);
 });
 
 // vim: ft=javascript
-

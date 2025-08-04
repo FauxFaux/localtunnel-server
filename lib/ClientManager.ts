@@ -8,11 +8,17 @@ import TunnelAgent from './TunnelAgent.ts';
 //
 // A client is a "user session" established to service a remote localtunnel client
 class ClientManager {
+  opt: any;
+  clients: any;
+  stats: { tunnels: number };
+  debug: any;
+  graceTimeout: any;
+
   constructor(opt) {
     this.opt = opt || {};
 
     // id -> client instance
-    this.clients = new Map();
+    this.clients = {};
 
     // statistics
     this.stats = {
@@ -62,7 +68,7 @@ class ClientManager {
       ++stats.tunnels;
       return {
         id: id,
-        port: info.port,
+        port: (info as any).port,
         max_conn_count: maxSockets,
       };
     } catch (err) {

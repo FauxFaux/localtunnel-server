@@ -9,7 +9,7 @@ import ClientManager from './lib/ClientManager.ts';
 
 const debug = Debug('localtunnel:server');
 
-export default function (opt) {
+export default function (opt?) {
   opt = opt || {};
 
   const validHosts = opt.domain ? [opt.domain] : undefined;
@@ -69,7 +69,7 @@ export default function (opt) {
       const info = await manager.newClient(reqId);
 
       const url = schema + '://' + info.id + '.' + ctx.request.host;
-      info.url = url;
+      (info as any).url = url;
       ctx.body = info;
       return;
     }
@@ -108,7 +108,7 @@ export default function (opt) {
     const info = await manager.newClient(reqId);
 
     const url = schema + '://' + info.id + '.' + ctx.request.host;
-    info.url = url;
+    (info as any).url = url;
     ctx.body = info;
     return;
   });

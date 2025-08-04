@@ -50,7 +50,7 @@ describe('Server', () => {
     const res = await request(server).get('/websocket-test');
     const localTunnelPort = res.body.port;
 
-    const wss = await new Promise((resolve) => {
+    const wss = await new Promise<WebSocketServer>((resolve) => {
       const wsServer = new WebSocketServer({ port: 0 }, () => {
         resolve(wsServer);
       });
@@ -68,11 +68,14 @@ describe('Server', () => {
       });
     });
 
-    const ws = new WebSocket('http://localhost:' + server.address().port, {
-      headers: {
-        host: hostname + '.example.com',
+    const ws = new WebSocket(
+      'http://localhost:' + (server.address() as any).port,
+      {
+        headers: {
+          host: hostname + '.example.com',
+        },
       },
-    });
+    );
 
     ws.on('open', () => {
       ws.send('something');

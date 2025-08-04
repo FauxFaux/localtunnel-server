@@ -2,6 +2,7 @@ import { Agent } from 'http';
 import net from 'net';
 import assert from 'assert';
 import Debug from 'debug';
+import { Duplex } from 'stream';
 
 const DEFAULT_MAX_SOCKETS = 10;
 
@@ -9,7 +10,16 @@ const DEFAULT_MAX_SOCKETS = 10;
 // A tunnel socket is a connection _from_ a client that will
 // service http requests. This agent is usable wherever one can use an http.Agent
 class TunnelAgent extends Agent {
-  constructor(options = {}) {
+  availableSockets: any[];
+  waitingCreateConn: any[];
+  debug: any;
+  connectedSockets: number;
+  maxTcpSockets: number;
+  server: any;
+  started: boolean;
+  closed: boolean;
+
+  constructor(options: any = {}) {
     super({
       keepAlive: true,
       // only allow keepalive to hold on to one socket
@@ -63,7 +73,7 @@ class TunnelAgent extends Agent {
 
     return new Promise((resolve) => {
       server.listen(() => {
-        const port = server.address().port;
+        const port = (server.address() as any).port;
         this.debug('tcp server listening on port: %d', port);
 
         resolve({
@@ -124,8 +134,8 @@ class TunnelAgent extends Agent {
     this.connectedSockets += 1;
     this.debug(
       'new connection from: %s:%s',
-      socket.address().address,
-      socket.address().port,
+      (socket.address() as any).address,
+      (socket.address() as any).port,
     );
 
     // if there are queued callbacks, give this socket now and don't queue into available
@@ -145,10 +155,10 @@ class TunnelAgent extends Agent {
   // fetch a socket from the available socket pool for the agent
   // if no socket is available, queue
   // cb(err, socket)
-  createConnection(options, cb) {
+  createConnection(options, cb): Duplex {
     if (this.closed) {
       cb(new Error('closed'));
-      return;
+      return null as any;
     }
 
     this.debug('create connection');
@@ -162,11 +172,12 @@ class TunnelAgent extends Agent {
       this.waitingCreateConn.push(cb);
       this.debug('waiting connected: %s', this.connectedSockets);
       this.debug('waiting available: %s', this.availableSockets.length);
-      return;
+      return null as any;
     }
 
     this.debug('socket given');
     cb(null, sock);
+    return sock as Duplex;
   }
 
   destroy() {
