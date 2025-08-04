@@ -23,7 +23,7 @@
     "@types/node": "^22",
     "prettier": "~3.6",
     "supertest": "^3.1.0",
-    "ws": "^5.1.1"
+    "ws": "^7"
   },
   "scripts": {
     "test": "node --test './**/*.test.js'",
