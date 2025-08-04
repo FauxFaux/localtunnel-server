@@ -11,7 +11,7 @@
   "type": "module",
   "dependencies": {
     "arg": "^5",
-    "debug": "^3.1.0",
+    "debug": "^4",
     "human-readable-ids": "^1.0.3",
     "koa": "^2.5.1",
     "koa-router": "^7.4.0",
