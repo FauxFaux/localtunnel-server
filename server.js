@@ -3,7 +3,7 @@ import tldjs from 'tldjs';
 import Debug from 'debug';
 import http from 'http';
 import { hri } from 'human-readable-ids';
-import Router from 'koa-router';
+import Router from '@koa/router';
 
 import ClientManager from './lib/ClientManager.js';
 
