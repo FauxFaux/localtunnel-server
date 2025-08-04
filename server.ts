@@ -5,7 +5,7 @@ import http from 'http';
 import { hri } from 'human-readable-ids';
 import Router from '@koa/router';
 
-import ClientManager from './lib/ClientManager.js';
+import ClientManager from './lib/ClientManager.ts';
 
 const debug = Debug('localtunnel:server');
 

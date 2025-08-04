@@ -1,8 +1,8 @@
 import { hri } from 'human-readable-ids';
 import Debug from 'debug';
 
-import Client from './Client.js';
-import TunnelAgent from './TunnelAgent.js';
+import Client from './Client.ts';
+import TunnelAgent from './TunnelAgent.ts';
 
 // Manage sets of clients
 //

@@ -4,7 +4,7 @@ import arg from 'arg';
 
 import Debug from 'debug';
 
-import CreateServer from '../server.js';
+import CreateServer from '../server.ts';
 
 const debug = Debug('localtunnel');
 

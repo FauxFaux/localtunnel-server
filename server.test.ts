@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { WebSocket, WebSocketServer } from 'ws';
 import net from 'net';
 
-import createServer from './server.js';
+import createServer from './server.ts';
 
 describe('Server', () => {
   test('server starts and stops', async () => {

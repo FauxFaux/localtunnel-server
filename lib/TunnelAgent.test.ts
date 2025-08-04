@@ -3,7 +3,7 @@ import http from 'http';
 import net from 'net';
 import assert from 'node:assert';
 
-import TunnelAgent from './TunnelAgent.js';
+import TunnelAgent from './TunnelAgent.ts';
 
 describe('TunnelAgent', () => {
   test('should create an empty agent', async () => {

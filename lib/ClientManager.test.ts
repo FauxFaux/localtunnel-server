@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import net from 'net';
 
-import ClientManager from './ClientManager.js';
+import ClientManager from './ClientManager.ts';
 
 describe('ClientManager', () => {
   test('should construct with no tunnels', () => {

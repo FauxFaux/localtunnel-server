@@ -5,7 +5,7 @@ import { Duplex } from 'stream';
 import WebSocket from 'ws';
 import net from 'net';
 
-import Client from './Client.js';
+import Client from './Client.ts';
 
 class DummySocket extends Duplex {
   constructor(options) {
